@@ -1,0 +1,722 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>🎁 Free Valentine Gift!</title>
+  <style>
+    :root{
+      --bg1:#ff4d6d;
+      --bg2:#b5179e;
+      --card:#ffffffcc;
+      --ink:#1b1b1f;
+      --muted:#3b3b45;
+      --yes:#2dd4bf;
+      --no:#fb7185;
+      --shadow: 0 18px 50px rgba(0,0,0,.22);
+      --ring: 0 0 0 6px rgba(255,255,255,.35);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--ink);
+      overflow:hidden;
+      background:
+        radial-gradient(1100px 700px at 20% 20%, rgba(255,255,255,.22), transparent 60%),
+        radial-gradient(900px 600px at 80% 30%, rgba(255,255,255,.16), transparent 55%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+    }
+
+    .hearts{
+      position:fixed; inset:0;
+      pointer-events:none;
+      opacity:.45;
+      filter: drop-shadow(0 6px 16px rgba(0,0,0,.18));
+    }
+    .heart{
+      position:absolute;
+      font-size: clamp(14px, 2.3vw, 28px);
+      animation: floatUp linear forwards;
+      transform: translateY(30vh);
+      will-change: transform, opacity;
+    }
+    @keyframes floatUp{
+      0%{ transform: translateY(35vh) translateX(0) rotate(0deg); opacity:0 }
+      10%{ opacity:1 }
+      90%{ opacity:1 }
+      100%{ transform: translateY(-120vh) translateX(var(--drift)) rotate(var(--spin)); opacity:0 }
+    }
+
+    .wrap{
+      height:100%;
+      display:grid;
+      place-items:center;
+      padding:24px;
+    }
+
+    .card{
+      width:min(720px, 92vw);
+      border-radius: 28px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      border:1px solid rgba(255,255,255,.35);
+      position:relative;
+      overflow:hidden;
+      transform: translateY(8px);
+      animation: popIn .75s cubic-bezier(.2,.9,.2,1) forwards;
+    }
+    @keyframes popIn{
+      from{ opacity:0; transform: translateY(24px) scale(.98) }
+      to{ opacity:1; transform: translateY(0) scale(1) }
+    }
+
+    .shine{
+      position:absolute; inset:-40%;
+      background: radial-gradient(circle at 40% 35%, rgba(255,255,255,.55), transparent 45%);
+      transform: rotate(14deg);
+      opacity:.55;
+      pointer-events:none;
+    }
+
+    .content{ padding: 28px 26px 18px; }
+    .badge{
+      display:inline-flex;
+      gap:.5rem;
+      align-items:center;
+      padding:8px 12px;
+      border-radius:999px;
+      background: rgba(255,255,255,.55);
+      border:1px solid rgba(255,255,255,.6);
+      box-shadow: 0 10px 20px rgba(0,0,0,.10);
+      font-weight:650;
+      letter-spacing:.2px;
+      color:#4b0b2f;
+    }
+    .badge span{opacity:.95}
+
+    h1{
+      margin: 16px 0 8px;
+      font-size: clamp(26px, 4vw, 40px);
+      line-height:1.1;
+      letter-spacing:-.8px;
+    }
+    .from{
+      color:#4b0b2f;
+      font-weight:800;
+      background: linear-gradient(90deg, #b5179e, #ff4d6d);
+      -webkit-background-clip:text;
+      background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+    p{
+      margin:0;
+      color:var(--muted);
+      font-size: clamp(14px, 1.7vw, 16px);
+      line-height:1.5;
+    }
+    .hint{
+      margin-top:10px;
+      display:flex;
+      align-items:center;
+      gap:.5rem;
+      font-weight:650;
+    }
+    .hint b{
+      background: rgba(255,255,255,.55);
+      border:1px dashed rgba(0,0,0,.12);
+      padding:6px 10px;
+      border-radius:12px;
+    }
+
+    .arena{
+      position:relative;
+      height: 280px;
+      margin: 18px 0 4px;
+      border-radius: 22px;
+      background:
+        radial-gradient(500px 200px at 50% 20%, rgba(255,255,255,.75), rgba(255,255,255,.35)),
+        linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.25));
+      border: 1px solid rgba(255,255,255,.55);
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.03);
+      overflow:hidden;
+    }
+
+    .btn{
+      position:absolute;
+      border:0;
+      border-radius: 999px;
+      padding: 14px 22px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing:.2px;
+      cursor:pointer;
+      user-select:none;
+      transition: transform .12s ease, filter .15s ease;
+      box-shadow: 0 14px 30px rgba(0,0,0,.18);
+      display:inline-flex;
+      align-items:center;
+      gap:.5rem;
+      will-change: transform, left, top;
+    }
+    .btn:active{ transform: scale(.98) }
+    .btn:focus-visible{ outline:none; box-shadow: var(--shadow), var(--ring); }
+
+    .btn-yes{
+      background: linear-gradient(135deg, rgba(45,212,191,1), rgba(34,211,238,1));
+      color:#053b3b;
+    }
+    .btn-no{
+      background: linear-gradient(135deg, rgba(251,113,133,1), rgba(244,63,94,1));
+      color:#fff;
+    }
+    .btn:hover{ filter: brightness(1.02) saturate(1.05); }
+
+    .tools{
+      padding: 16px 26px 24px;
+      border-top:1px solid rgba(255,255,255,.55);
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .smallbtn{
+      border:0;
+      border-radius: 14px;
+      padding:10px 16px;
+      font-weight:800;
+      cursor:pointer;
+      background: rgba(0,0,0,.08);
+      font-size: 14px;
+    }
+    .smallbtn:hover{ background: rgba(0,0,0,.12); }
+
+    /* NO popup overlay */
+    .no-overlay{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.45);
+      display:none;
+      place-items:center;
+      padding:22px;
+      z-index:50;
+    }
+    .no-overlay.show{ display:grid; }
+
+    .no-modal{
+      width:min(480px, 92vw);
+      background: rgba(255,255,255,.95);
+      border:1px solid rgba(255,255,255,.6);
+      backdrop-filter: blur(10px);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      animation: modalIn .5s cubic-bezier(.2,.9,.2,1) forwards;
+      text-align:center;
+      padding: 36px 28px;
+    }
+    .no-modal .sad-emoji{
+      font-size: 80px;
+      display:block;
+      margin-bottom: 16px;
+      animation: shake .5s ease-in-out;
+    }
+    @keyframes shake{
+      0%,100%{ transform: rotate(0) }
+      20%{ transform: rotate(-12deg) }
+      40%{ transform: rotate(12deg) }
+      60%{ transform: rotate(-8deg) }
+      80%{ transform: rotate(8deg) }
+    }
+    .no-modal h2{
+      margin: 0 0 8px;
+      font-size: clamp(24px, 3.5vw, 32px);
+      color: #c62828;
+    }
+    .no-modal p{
+      font-size: 16px;
+      color:#555;
+      font-weight: 600;
+      margin: 0 0 20px;
+    }
+    .no-modal .try-again-btn{
+      border:0;
+      border-radius: 999px;
+      padding: 14px 32px;
+      background: linear-gradient(135deg, #e91e63, #b5179e);
+      color:#fff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor:pointer;
+      box-shadow: 0 10px 25px rgba(233,30,99,.3);
+      transition: transform .15s;
+    }
+    .no-modal .try-again-btn:hover{ transform: translateY(-1px) scale(1.02); }
+
+    /* Gift Modal */
+    .overlay{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.35);
+      display:none;
+      place-items:center;
+      padding:22px;
+      z-index:50;
+    }
+    .overlay.show{ display:grid; }
+    .modal{
+      width:min(560px, 92vw);
+      background: rgba(255,255,255,.92);
+      border:1px solid rgba(255,255,255,.6);
+      backdrop-filter: blur(10px);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      animation: modalIn .5s cubic-bezier(.2,.9,.2,1) forwards;
+      position:relative;
+    }
+    @keyframes modalIn{
+      from{ opacity:0; transform: translateY(16px) scale(.98) }
+      to{ opacity:1; transform: translateY(0) scale(1) }
+    }
+    .modal .top{
+      padding: 22px 22px 10px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:flex-start;
+    }
+    .modal h2{
+      margin:0;
+      font-size: clamp(22px, 3.2vw, 28px);
+      line-height:1.1;
+    }
+    .close{
+      border:0;
+      background: rgba(0,0,0,.08);
+      border-radius: 14px;
+      padding:10px 12px;
+      font-weight:900;
+      cursor:pointer;
+    }
+    .close:hover{ background: rgba(0,0,0,.12); }
+
+    .gift{
+      padding: 0 22px 22px;
+      text-align:center;
+    }
+    .giftBox{
+      margin: 10px auto 12px;
+      width:min(320px, 78vw);
+      aspect-ratio: 1.4 / 1;
+      border-radius: 22px;
+      background:
+        radial-gradient(220px 140px at 40% 30%, rgba(255,255,255,.7), transparent 60%),
+        linear-gradient(135deg, #ffd6e0, #fff1f5);
+      border:1px solid rgba(0,0,0,.06);
+      display:grid;
+      place-items:center;
+      position:relative;
+      overflow:hidden;
+    }
+    .giftBox .emoji{
+      font-size: 64px;
+      animation: bounce 1.4s ease-in-out infinite;
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,.15));
+    }
+    @keyframes bounce{
+      0%,100%{ transform: translateY(0) }
+      50%{ transform: translateY(-10px) }
+    }
+    .giftMsg{
+      font-size: 16px;
+      color:#2b2b33;
+      font-weight:700;
+      margin:0;
+    }
+    .sub{
+      margin-top:6px;
+      color:#555;
+      font-weight:650;
+    }
+
+    canvas#confetti{
+      position:fixed; inset:0;
+      pointer-events:none;
+      z-index:60;
+      display:none;
+    }
+
+    @media (max-width:640px){
+      body{ overflow-y:auto; }
+      .wrap{ padding:12px; height:auto; min-height:100%; align-content:start; }
+      .card{ width:100%; border-radius:20px; }
+      .content{ padding:16px 16px 10px; }
+      .badge{ padding:6px 10px; font-size:13px; }
+      h1{ font-size:clamp(20px,5vw,28px); margin:10px 0 4px; }
+      p{ font-size:14px; }
+      .hint{ margin-top:6px; font-size:13px; }
+      .arena{
+        height: calc(100svh - 280px);
+        min-height:260px;
+        margin:10px 0 4px;
+        border-radius:16px;
+      }
+      .btn{ padding:12px 18px; font-size:15px; }
+      .tools{ padding:10px 16px 16px; gap:8px; }
+      .smallbtn{ padding:8px 14px; font-size:13px; }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="confetti"></canvas>
+  <div class="hearts" id="bgHearts"></div>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="shine"></div>
+
+      <div class="content">
+        <div class="badge"><span>🎁 FREE Valentine Gift</span></div>
+
+        <h1>
+          <span class="from" id="fromName">{{ from_name }}</span> sent you a gift!<br>
+          Tap <strong>YES</strong> to collect it 🎁
+        </h1>
+
+        <p class="hint">Tip: <b>Click YES</b> to collect your free gift! 🎁</p>
+
+        <div class="arena" id="arena" aria-label="Game area">
+          <button class="btn btn-yes" id="yesBtn" type="button">Yes</button>
+          <button class="btn btn-no" id="noBtn" type="button">No</button>
+        </div>
+
+        <p id="status" aria-live="polite"></p>
+      </div>
+
+      <div class="tools">
+        <button class="smallbtn" id="resetBtn" type="button">🔄 Try Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NO popup -->
+  <div class="no-overlay" id="noOverlay">
+    <div class="no-modal">
+      <span class="sad-emoji">😢</span>
+      <h2>No Free Gift For You!</h2>
+      <p>You said NO… so no gift! 💔<br><span class="from">{{ from_name }}</span> is going to be so sad!</p>
+      <button class="try-again-btn" id="tryAgainBtn" type="button">Okay fine, let me try again! 😅</button>
+    </div>
+  </div>
+
+  <!-- Gift Modal (YES) -->
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="giftTitle">
+    <div class="modal">
+      <div class="top">
+        <div>
+          <h2 id="giftTitle">You said YES! 💘</h2>
+          <p style="margin:8px 0 0; color:#444; font-weight:650;">
+            <span class="from">{{ from_name }}</span> just made you their Valentine! 😈
+          </p>
+        </div>
+        <button class="close" id="closeModal" type="button">✕</button>
+      </div>
+
+      <div class="gift">
+        <div class="giftBox">
+          <div class="emoji">💘</div>
+        </div>
+        <p class="giftMsg">Surprise! You're now {{ from_name }}'s Valentine! 🌹</p>
+        <p class="sub">You got tricked! Now screenshot this and send it back 😄</p>
+        <a href="/" style="display:inline-block;margin-top:16px;padding:14px 28px;border-radius:999px;background:linear-gradient(135deg,#e91e63,#b5179e);color:#fff;font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 10px 25px rgba(233,30,99,.3);transition:transform .15s,filter .15s;" onmouseover="this.style.transform='translateY(-1px)';this.style.filter='brightness(1.05)'" onmouseout="this.style.transform='';this.style.filter=''">Trick Your Friends Too 😈</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== Floating hearts ======
+    const bg = document.getElementById('bgHearts');
+    function spawnHeart(){
+      const h = document.createElement('div');
+      h.className = 'heart';
+      const emojis = ['💗','💖','💘','💝','❤️','💕','💞'];
+      h.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      h.style.left = Math.random()*100 + 'vw';
+      h.style.top = (80 + Math.random()*30) + 'vh';
+      h.style.setProperty('--drift', (Math.random()*120 - 60) + 'px');
+      h.style.setProperty('--spin', (Math.random()*120 - 60) + 'deg');
+      h.style.animationDuration = (6 + Math.random()*6) + 's';
+      bg.appendChild(h);
+      setTimeout(()=>h.remove(), 13000);
+    }
+    setInterval(spawnHeart, 320);
+
+    // ====== Game Logic ======
+    const arena = document.getElementById('arena');
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn  = document.getElementById('noBtn');
+    const status = document.getElementById('status');
+
+    const overlay = document.getElementById('overlay');
+    const closeModal = document.getElementById('closeModal');
+    const noOverlay = document.getElementById('noOverlay');
+    const tryAgainBtn = document.getElementById('tryAgainBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    let dodgeCount = 0;
+    const MAX_DODGES = 8; // After this many dodges the button becomes catchable
+
+    function placeButtons(){
+      const r = arena.getBoundingClientRect();
+      yesBtn.style.left = (r.width * 0.55 - yesBtn.offsetWidth/2) + 'px';
+      yesBtn.style.top  = (r.height * 0.55 - yesBtn.offsetHeight/2) + 'px';
+      noBtn.style.left = (r.width * 0.18 - noBtn.offsetWidth/2) + 'px';
+      noBtn.style.top  = (r.height * 0.72 - noBtn.offsetHeight/2) + 'px';
+      status.textContent = "Tap YES to collect your free gift! 🎁";
+      dodgeCount = 0;
+    }
+
+    function dodge(pointerX, pointerY){
+      // After enough dodges, stop dodging so the user can click YES
+      if(dodgeCount >= MAX_DODGES) return;
+      dodgeCount++;
+
+      const ar = arena.getBoundingClientRect();
+      const maxX = ar.width - yesBtn.offsetWidth - 8;
+      const maxY = ar.height - yesBtn.offsetHeight - 8;
+      const curX = parseFloat(yesBtn.style.left || 0);
+      const curY = parseFloat(yesBtn.style.top || 0);
+      const btnCenterX = ar.left + curX + yesBtn.offsetWidth/2;
+      const btnCenterY = ar.top  + curY + yesBtn.offsetHeight/2;
+
+      // Progressively reduce dodge distance
+      const progress = dodgeCount / MAX_DODGES; // 0 → 1
+      const strength = 1.0 - progress * 0.7; // 1.0 → 0.3
+
+      let dx = btnCenterX - pointerX;
+      let dy = btnCenterY - pointerY;
+      const len = Math.hypot(dx, dy) || 1;
+      dx = ((dx/len) * (90 + Math.random()*80) + (Math.random()*40 - 20)) * strength;
+      dy = ((dy/len) * (70 + Math.random()*70) + (Math.random()*40 - 20)) * strength;
+
+      let nextX = Math.max(8, Math.min(maxX, curX + dx));
+      let nextY = Math.max(8, Math.min(maxY, curY + dy));
+
+      yesBtn.style.left = nextX + 'px';
+      yesBtn.style.top  = nextY + 'px';
+      yesBtn.style.transform = 'translateY(-1px) scale(1.02)';
+      setTimeout(()=> yesBtn.style.transform = '', 120);
+
+      // Fun status messages based on how close they are to catching it
+      if(dodgeCount >= MAX_DODGES){
+        status.textContent = "Okay okay, go ahead and tap it! 😏";
+      } else if(dodgeCount >= MAX_DODGES - 2){
+        status.textContent = "You're so close! Almost there! 🤏";
+      } else {
+        const msgs = ["Almost! Try again 😜","Too slow! 😂","Haha, missed! 🏃","Keep trying! 💨","So close! 😅","Not yet! 😆"];
+        status.textContent = msgs[dodgeCount % msgs.length];
+      }
+    }
+
+    function handlePointerMove(e){
+      if(dodgeCount >= MAX_DODGES) return;
+      const ar = arena.getBoundingClientRect();
+      const bx = parseFloat(yesBtn.style.left || 0);
+      const by = parseFloat(yesBtn.style.top || 0);
+      const cx = ar.left + bx + yesBtn.offsetWidth/2;
+      const cy = ar.top  + by + yesBtn.offsetHeight/2;
+      const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+      if(dist < 100){
+        dodge(e.clientX, e.clientY);
+      }
+    }
+
+    function handleTouchMove(e){
+      if(!e.touches || !e.touches[0]) return;
+      handlePointerMove({ clientX: e.touches[0].clientX, clientY: e.touches[0].clientY });
+    }
+
+    // YES = they caught it (Valentine reveal)
+    yesBtn.addEventListener('click', () => {
+      status.textContent = "You caught it! 😳";
+      showGift();
+    });
+
+    yesBtn.addEventListener('mouseenter', (e) => {
+      if(dodgeCount < MAX_DODGES) dodge(e.clientX, e.clientY);
+    });
+
+    // On touch devices, dodge on touchstart over the YES button (not touchmove)
+    yesBtn.addEventListener('touchstart', (e) => {
+      if(dodgeCount < MAX_DODGES && e.touches && e.touches[0]){
+        e.preventDefault();
+        dodge(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, {passive:false});
+
+    // NO = popup "no free gift for you"
+    noBtn.addEventListener('click', () => {
+      noOverlay.classList.add('show');
+    });
+
+    // Try again from NO popup
+    tryAgainBtn.addEventListener('click', () => {
+      noOverlay.classList.remove('show');
+      placeButtons();
+    });
+
+    // Close NO popup by clicking outside
+    noOverlay.addEventListener('click', (e) => {
+      if(e.target === noOverlay){
+        noOverlay.classList.remove('show');
+        placeButtons();
+      }
+    });
+
+    arena.addEventListener('mousemove', handlePointerMove, { passive:true });
+    arena.addEventListener('touchmove', handleTouchMove, { passive:true });
+    window.addEventListener('resize', placeButtons);
+
+    // ====== Reset ======
+    resetBtn.addEventListener('click', () => {
+      overlay.classList.remove('show');
+      noOverlay.classList.remove('show');
+      stopConfetti();
+      placeButtons();
+    });
+
+    // ====== Gift Modal + Confetti ======
+    function showGift(){
+      overlay.classList.add('show');
+      startConfetti();
+    }
+    function hideGift(){
+      overlay.classList.remove('show');
+      stopConfetti();
+    }
+    closeModal.addEventListener('click', hideGift);
+    overlay.addEventListener('click', (e) => {
+      if(e.target === overlay) hideGift();
+    });
+
+    // Confetti
+    const confettiCanvas = document.getElementById('confetti');
+    const ctx = confettiCanvas.getContext('2d');
+    let confettiTimer = null;
+    let confetti = [];
+
+    function resizeCanvas(){
+      confettiCanvas.width = window.innerWidth * devicePixelRatio;
+      confettiCanvas.height = window.innerHeight * devicePixelRatio;
+      ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function rand(min,max){ return Math.random()*(max-min)+min; }
+
+    function startConfetti(){
+      confettiCanvas.style.display = 'block';
+      confetti = Array.from({length: 140}, () => ({
+        x: rand(0, window.innerWidth),
+        y: rand(-40, window.innerHeight * 0.2),
+        vx: rand(-1.6, 1.6),
+        vy: rand(1.8, 4.6),
+        size: rand(4, 9),
+        rot: rand(0, Math.PI*2),
+        vr: rand(-0.12, 0.12),
+        shape: Math.random() > 0.5 ? 'rect' : 'circle',
+      }));
+      if(confettiTimer) cancelAnimationFrame(confettiTimer);
+      tickConfetti();
+    }
+
+    function tickConfetti(){
+      ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+      confetti.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        p.vy *= 0.995;
+        p.vy += 0.02;
+        if(p.y > window.innerHeight + 30){
+          p.y = rand(-60, -10);
+          p.x = rand(0, window.innerWidth);
+          p.vy = rand(1.8, 4.6);
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = `hsl(${(p.x + p.y) % 360}, 90%, 60%)`;
+        if(p.shape === 'rect'){
+          ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size*0.7);
+        }else{
+          ctx.beginPath();
+          ctx.arc(0,0, p.size/2, 0, Math.PI*2);
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+      confettiTimer = requestAnimationFrame(tickConfetti);
+    }
+
+    function stopConfetti(){
+      if(confettiTimer) cancelAnimationFrame(confettiTimer);
+      confettiTimer = null;
+      ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+      confettiCanvas.style.display = 'none';
+    }
+
+    requestAnimationFrame(placeButtons);
+  </script>
+
+  <!-- Background Music -->
+  <audio id="bgMusic" loop autoplay muted>
+    <source src="{% static 'core/music/love.mp3' %}" type="audio/mpeg">
+  </audio>
+  <script>
+  (function() {
+    const music = document.getElementById('bgMusic');
+    const TARGET_VOL = 0.4;
+    let unmuted = false;
+
+    music.muted = true;
+    music.volume = 0;
+    music.play().catch(() => {});
+
+    const events = ['click','touchstart','mousemove','pointermove','keydown','scroll','wheel','pointerdown','touchmove'];
+    function unmute() {
+      if (unmuted) return;
+      unmuted = true;
+      events.forEach(e => document.removeEventListener(e, unmute, true));
+      music.play().catch(() => {});
+      music.muted = false;
+      music.volume = 0;
+      let v = 0;
+      const fade = setInterval(() => {
+        v = Math.min(v + 0.05, TARGET_VOL);
+        music.volume = v;
+        if (v >= TARGET_VOL) clearInterval(fade);
+      }, 60);
+    }
+
+    const tryDirect = music.play();
+    if (tryDirect) {
+      tryDirect.then(() => {
+        music.muted = false;
+        music.volume = TARGET_VOL;
+        unmuted = true;
+      }).catch(() => {});
+    }
+
+    events.forEach(e => document.addEventListener(e, unmute, {capture:true, passive:true}));
+  })();
+  </script>
+</body>
+</html>

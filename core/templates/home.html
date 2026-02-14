@@ -1,0 +1,396 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Valentine Free Gift — Send to Friends!</title>
+  <style>
+    :root {
+      --bg1: #ff4d6d;
+      --bg2: #b5179e;
+      --card: #ffffffcc;
+      --ink: #1b1b1f;
+      --muted: #3b3b45;
+      --shadow: 0 18px 50px rgba(0,0,0,.22);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--ink);
+      overflow: hidden;
+      background:
+        radial-gradient(1100px 700px at 20% 20%, rgba(255,255,255,.22), transparent 60%),
+        radial-gradient(900px 600px at 80% 30%, rgba(255,255,255,.16), transparent 55%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+    }
+
+    .hearts {
+      position: fixed; inset: 0;
+      pointer-events: none;
+      opacity: .45;
+      filter: drop-shadow(0 6px 16px rgba(0,0,0,.18));
+    }
+    .heart {
+      position: absolute;
+      font-size: clamp(14px, 2.3vw, 28px);
+      animation: floatUp linear forwards;
+      transform: translateY(30vh);
+      will-change: transform, opacity;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(35vh) translateX(0) rotate(0deg); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { transform: translateY(-120vh) translateX(var(--drift)) rotate(var(--spin)); opacity: 0; }
+    }
+
+    .wrap {
+      height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: min(560px, 92vw);
+      border-radius: 28px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,.35);
+      position: relative;
+      overflow: hidden;
+      animation: popIn .75s cubic-bezier(.2,.9,.2,1) forwards;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(24px) scale(.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .shine {
+      position: absolute; inset: -40%;
+      background: radial-gradient(circle at 40% 35%, rgba(255,255,255,.55), transparent 45%);
+      transform: rotate(14deg);
+      opacity: .55;
+      pointer-events: none;
+    }
+
+    .content { padding: 36px 30px 30px; }
+
+    .badge {
+      display: inline-flex;
+      gap: .5rem;
+      align-items: center;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.55);
+      border: 1px solid rgba(255,255,255,.6);
+      box-shadow: 0 10px 20px rgba(0,0,0,.10);
+      font-weight: 650;
+      letter-spacing: .2px;
+      color: #4b0b2f;
+    }
+
+    h1 {
+      margin: 20px 0 8px;
+      font-size: clamp(24px, 4vw, 36px);
+      line-height: 1.15;
+      letter-spacing: -.6px;
+    }
+
+    p.sub {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: clamp(14px, 1.7vw, 16px);
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+      font-size: 15px;
+      color: #3b3b45;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 2px solid rgba(0,0,0,.1);
+      background: rgba(255,255,255,.7);
+      font-size: 16px;
+      font-weight: 600;
+      color: #1b1b1f;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .name-input:focus {
+      border-color: #e91e63;
+    }
+
+    .generate-btn {
+      margin-top: 16px;
+      width: 100%;
+      padding: 16px;
+      border: 0;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #e91e63, #b5179e);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: .3px;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(233,30,99,.35);
+      transition: transform .15s, filter .15s;
+    }
+    .generate-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+    .generate-btn:active { transform: scale(.98); }
+
+    /* Result area */
+    .result {
+      display: none;
+      margin-top: 24px;
+      padding: 20px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.55);
+      border: 1px solid rgba(0,0,0,.06);
+    }
+    .result.show { display: block; animation: popIn .4s ease forwards; }
+
+    .result-label {
+      font-weight: 700;
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    .link-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .link-box input {
+      flex: 1;
+      padding: 12px 14px;
+      border: 2px solid rgba(0,0,0,.08);
+      border-radius: 14px;
+      background: #fff;
+      font-weight: 650;
+      font-size: 14px;
+      color: #2c2c33;
+      outline: none;
+    }
+
+    .copy-btn, .wa-btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform .12s, filter .15s;
+      white-space: nowrap;
+    }
+    .copy-btn {
+      background: rgba(0,0,0,.08);
+      color: #1b1b1f;
+    }
+    .copy-btn:hover { background: rgba(0,0,0,.14); }
+
+    .wa-btn {
+      margin-top: 12px;
+      width: 100%;
+      padding: 14px;
+      background: #25D366;
+      color: #fff;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 15px;
+      box-shadow: 0 8px 24px rgba(37,211,102,.3);
+    }
+    .wa-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+    .wa-icon {
+      width: 22px; height: 22px;
+      fill: #fff;
+    }
+
+    .trick-note {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255,77,109,.12);
+      border: 1px dashed rgba(255,77,109,.3);
+      font-size: 13px;
+      color: #6b1030;
+      font-weight: 650;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="hearts" id="bgHearts"></div>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="shine"></div>
+      <div class="content">
+        <div class="badge"><span>🎁 Free Valentine Gift</span></div>
+
+        <h1>Trick Your Friends Into<br>Being Your Valentine 😈</h1>
+        <p class="sub">Enter your name below, get a link, and share it. When they open it, they'll try to "collect a free gift" — but it's actually a Valentine's game!</p>
+
+        <label for="nameInput">Your Name</label>
+        <input class="name-input" id="nameInput" type="text" placeholder="e.g. Chrysanthus" maxlength="40" autocomplete="off" />
+
+        <button class="generate-btn" id="generateBtn" type="button">Generate My Link 🔗</button>
+
+        <div class="result" id="result">
+          <div class="result-label">📎 Your shareable link:</div>
+          <div class="link-box">
+            <input id="shareLink" readonly />
+            <button class="copy-btn" id="copyBtn" type="button">Copy</button>
+          </div>
+
+          <button class="wa-btn" id="waBtn" type="button">
+            <svg class="wa-icon" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            Share on WhatsApp
+          </button>
+
+          <div class="trick-note">
+            🤫 <strong>How it works:</strong> Your friend sees "Collect your free Valentine gift!" — but the YES button keeps dodging away. If they click NO, they get told "No free gift for you!" It's a Valentine's prank!
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Floating hearts
+    const bg = document.getElementById('bgHearts');
+    function spawnHeart() {
+      const h = document.createElement('div');
+      h.className = 'heart';
+      const emojis = ['💗','💖','💘','💝','❤️','💕','💞'];
+      h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      h.style.left = Math.random() * 100 + 'vw';
+      h.style.top = (80 + Math.random() * 30) + 'vh';
+      h.style.setProperty('--drift', (Math.random() * 120 - 60) + 'px');
+      h.style.setProperty('--spin', (Math.random() * 120 - 60) + 'deg');
+      h.style.animationDuration = (6 + Math.random() * 6) + 's';
+      bg.appendChild(h);
+      setTimeout(() => h.remove(), 13000);
+    }
+    setInterval(spawnHeart, 320);
+
+    // Generate link
+    const nameInput = document.getElementById('nameInput');
+    const generateBtn = document.getElementById('generateBtn');
+    const result = document.getElementById('result');
+    const shareLink = document.getElementById('shareLink');
+    const copyBtn = document.getElementById('copyBtn');
+    const waBtn = document.getElementById('waBtn');
+
+    let generatedUrl = '';
+
+    generateBtn.addEventListener('click', () => {
+      const name = nameInput.value.trim();
+      if (!name) {
+        nameInput.style.borderColor = '#e91e63';
+        nameInput.focus();
+        return;
+      }
+      nameInput.style.borderColor = '';
+
+      const base = window.location.origin;
+      generatedUrl = base + '/freegift/?from=' + encodeURIComponent(name);
+      shareLink.value = generatedUrl;
+      result.classList.add('show');
+    });
+
+    // Copy
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(shareLink.value);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => copyBtn.textContent = 'Copy', 1200);
+      } catch {
+        shareLink.select();
+        document.execCommand('copy');
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => copyBtn.textContent = 'Copy', 1200);
+      }
+    });
+
+    // WhatsApp share
+    waBtn.addEventListener('click', () => {
+      const text = '🎁 Hey! You got a FREE Valentine gift! Open it here 👉 ' + generatedUrl;
+      const waUrl = 'https://wa.me/?text=' + encodeURIComponent(text);
+      window.open(waUrl, '_blank');
+    });
+  </script>
+
+  <!-- Background Music -->
+  <audio id="bgMusic" loop autoplay muted>
+    <source src="{% static 'core/music/love.mp3' %}" type="audio/mpeg">
+  </audio>
+  <script>
+  (function() {
+    const music = document.getElementById('bgMusic');
+    const TARGET_VOL = 0.4;
+    let unmuted = false;
+
+    // Phase 1: start playing MUTED (browsers always allow this)
+    music.muted = true;
+    music.volume = 0;
+    music.play().catch(() => {});
+
+    // Phase 2: on first interaction, unmute and fade in
+    const events = ['click','touchstart','mousemove','pointermove','keydown','scroll','wheel','pointerdown','touchmove'];
+    function unmute() {
+      if (unmuted) return;
+      unmuted = true;
+      events.forEach(e => document.removeEventListener(e, unmute, true));
+      // Ensure playing
+      music.play().catch(() => {});
+      // Unmute and fade volume in smoothly
+      music.muted = false;
+      music.volume = 0;
+      let v = 0;
+      const fade = setInterval(() => {
+        v = Math.min(v + 0.05, TARGET_VOL);
+        music.volume = v;
+        if (v >= TARGET_VOL) clearInterval(fade);
+      }, 60);
+    }
+
+    // Also try unmuted autoplay directly (works if user already interacted with origin)
+    const tryDirect = music.play();
+    if (tryDirect) {
+      tryDirect.then(() => {
+        // Autoplay succeeded unmuted!
+        music.muted = false;
+        music.volume = TARGET_VOL;
+        unmuted = true;
+      }).catch(() => {
+        // Expected — muted fallback is already running
+      });
+    }
+
+    events.forEach(e => document.addEventListener(e, unmute, {capture:true, passive:true}));
+  })();
+  </script>
+</body>
+</html>
